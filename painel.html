@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel · Bilhete de Natal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F6F1E8;--surface:#FFFDF8;--ink:#1E2A22;--muted:#5E6A61;--line:#E2D9C9;--accent:#A3261E;--pine:#1F4D33}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Outfit",system-ui,sans-serif}
+  main{max-width:980px;margin:0 auto;padding:40px 24px 64px}
+  h1{font:400 36px/1.1 "Fraunces",Georgia,serif;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 28px}
+  form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+  input{flex:1 1 240px;font:inherit;font-size:16px;padding:12px 14px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  button{min-height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:500 16px "Outfit",sans-serif;cursor:pointer}
+  .err{color:var(--accent)}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .kpi b{display:block;font:400 34px/1.1 "Fraunces",serif}
+  .kpi span{color:var(--muted);font-size:14px}
+  .kpi.hl{border-color:var(--pine);background:#E8F0E8}
+  table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+  th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{font-weight:500;color:var(--muted);font-size:14px}
+  .scroll{overflow-x:auto}
+  .note{color:var(--muted);font-size:14px;margin-top:16px}
+  @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Painel do Bilhete de Natal</h1>
+  <p class="sub">Cartões baixados e intenção de apoio, por dia.</p>
+  <form id="f">
+    <label for="tk" style="position:absolute;left:-9999px">Senha do painel</label>
+    <input id="tk" type="password" placeholder="Senha do painel (STATS_TOKEN)" autocomplete="current-password">
+    <button type="submit">Ver números</button>
+  </form>
+  <p class="err" id="err" hidden></p>
+  <div id="out" hidden>
+    <div class="kpis">
+      <div class="kpi"><b id="k-dl">0</b><span>cartões baixados</span></div>
+      <div class="kpi"><b id="k-ab">0</b><span>viram o aviso de apoio</span></div>
+      <div class="kpi"><b id="k-px">0</b><span>copiaram o Pix</span></div>
+      <div class="kpi hl"><b id="k-tx">0%</b><span>copiaram Pix por download</span></div>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Dia</th><th>Baixados</th><th>Aviso visto</th><th>Agora não</th><th>Pix R$ 2</th><th>Pix R$ 5</th><th>Pix R$ 10</th><th>Pix outro</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="note">"Copiou o Pix" mostra intenção, não pagamento. Confira o que entrou de fato no extrato do seu banco.</p>
+  </div>
+</main>
+<script>
+{
+  const $=id=>document.getElementById(id);
+  try{$("tk").value=sessionStorage.getItem("tk")||""}catch(e){}
+  $("f").onsubmit=async e=>{
+    e.preventDefault();$("err").hidden=true;
+    const tk=$("tk").value.trim();
+    try{
+      const r=await fetch("/api/stats",{headers:{Authorization:"Bearer "+tk}});
+      if(r.status===401)throw new Error("Senha incorreta.");
+      if(!r.ok)throw new Error("Não deu para carregar os números agora.");
+      try{sessionStorage.setItem("tk",tk)}catch(e){}
+      const {linhas}=await r.json(),dias={};
+      for(const {dia,tipo,n} of linhas){(dias[dia]??={})[tipo]=n}
+      const sum=t=>linhas.filter(l=>typeof t==="string"?l.tipo===t:t.test(l.tipo)).reduce((a,l)=>a+l.n,0);
+      const dl=sum("download"),px=sum(/^(pix_copiado_|chave_copiada)/);
+      $("k-dl").textContent=dl.toLocaleString("pt-BR");
+      $("k-ab").textContent=sum("apoio_aberto").toLocaleString("pt-BR");
+      $("k-px").textContent=px.toLocaleString("pt-BR");
+      $("k-tx").textContent=(dl?px/dl*100:0).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+      const tb=$("tb");tb.textContent="";
+      for(const dia of Object.keys(dias).sort().reverse()){
+        const d=dias[dia],tr=document.createElement("tr");
+        const pxOutros=Object.entries(d).filter(([k])=>/^(pix_copiado_|chave_copiada)/.test(k)&&!/_(2|5|10)$/.test(k)).reduce((a,[,n])=>a+n,0);
+        for(const v of [dia.split("-").reverse().join("/"),d.download||0,d.apoio_aberto||0,d.agora_nao||0,d.pix_copiado_2||0,d.pix_copiado_5||0,d.pix_copiado_10||0,pxOutros]){
+          const td=document.createElement("td");td.textContent=typeof v==="number"?v.toLocaleString("pt-BR"):v;tr.appendChild(td)}
+        tb.appendChild(tr)}
+      $("out").hidden=false;
+    }catch(err){$("err").textContent=err.message;$("err").hidden=false}
+  };
+}
+</script>
+</body>
+</html>
