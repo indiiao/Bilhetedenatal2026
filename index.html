@@ -281,6 +281,27 @@
     .actions{flex-direction:column}
     .btn{flex:none;width:100%}
   }
+  /* Papai Noel no celular: pergunta logo no começo, botões lado a lado */
+  @media (max-width:900px){
+    .carta{padding:20px 0 40px}
+    .carta-in{gap:18px}
+    .ag{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px 14px;align-items:center}
+    .ag>div{display:contents}
+    .ag .avatar{width:64px;height:64px}
+    .carta h1{font-size:25px;margin:0}
+    .bubble{grid-column:1/-1;font-size:18px;padding:14px 18px}
+    .carta-grid{gap:18px}
+    .bubble{scroll-margin-top:12px}
+    .papel-box{order:1}
+    .carta-grid.ver-cartao .papel-box{order:-1}
+    .carta-grid.ver-cartao #wc{max-width:190px}
+    .carta-grid.ver-cartao .papel-box .hint{display:none}
+    .w-nav{margin-top:20px}
+    .w-nav .btn{flex:1 1 0;width:auto;min-width:0;padding:0 12px}
+    #w-vai{flex-grow:1.5}
+    .w-row .btn{flex:1 1 100%}
+    .w-q{font-size:26px}
+  }
 </style>
 </head>
 <body>
@@ -546,8 +567,8 @@ const VALORES = [2, 5, 10];
    Aparece no rodapé (privacidade, "Quem fez") e no aviso do Pix.
    Preencha antes de publicar: a LGPD pede um canal de contato.     */
 const RESP = { nome: "Caio Santiago da Silva Ienna", email: "", atualizado: "dezembro de 2026" };
-/* Endereço do site, que vai no fim da mensagem do WhatsApp. Usa sozinho o endereço em que o site está aberto. */
-const SITE = location.origin;
+/* Endereço do site: vai no fim da mensagem do WhatsApp e na marca d'água do cartão. */
+const SITE = "https://bilhetedenatal2026.pages.dev";
 /* ================================================================= */
 /* ================================================================= */
 
@@ -1014,7 +1035,7 @@ const BGS=[
 const BDS=[
  ()=>{},
  (ctx,p)=>{ctx.strokeStyle=p.acc;ctx.lineWidth=5;ctx.strokeRect(44,44,W-88,H-88);ctx.lineWidth=2;ctx.strokeRect(62,62,W-124,H-124)},
- (ctx,p)=>{let i=0;for(let x=-20;x<W+40;x+=46,i++)leaf(ctx,x,H-30,i%2?-2.3:-.85,80,i%3?p.tree:shade(p.tree,.15));for(let x=40;x<W;x+=140)berry(ctx,x,H-46,13,p.acc)},
+ (ctx,p)=>{let i=0;for(let x=-20;x<W+40;x+=46,i++)leaf(ctx,x,H-48,i%2?-2.3:-.85,80,i%3?p.tree:shade(p.tree,.15));for(let x=40;x<W;x+=140)berry(ctx,x,H-64,13,p.acc)},
  (ctx,p)=>{ctx.strokeStyle=alpha(p.acc,.6);ctx.lineWidth=2;ctx.strokeRect(70,70,W-140,H-140);[[70,70],[W-70,70],[70,H-70],[W-70,H-70]].forEach(([x,y])=>{star(ctx,x,y,4,34,9);ctx.fillStyle=p.acc;ctx.fill()})},
  (ctx,p)=>{const y0=H-10,c=H-170,cols=[p.acc,p.sec,p.tree,p.ink];ctx.strokeStyle=alpha(p.ink,.45);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-20,y0);ctx.quadraticCurveTo(W/2,c,W+20,y0);ctx.stroke();
    for(let i=0;i<11;i++){const t=.06+i*.088,x=(1-t)**2*-20+2*(1-t)*t*W/2+t*t*(W+20),y=(1-t)**2*y0+2*(1-t)*t*c+t*t*y0,col=cols[i%4];
@@ -1139,7 +1160,7 @@ function drawCard(ctx,st,d){
   if(d.year){y+=40;ctx.font="600 28px Outfit";ctx.letterSpacing="7px";const txt="NATAL 2026",w=ctx.measureText(txt).width;
     ctx.fillStyle=p.acc;ctx.fillText(txt,cx+3.5,y+22);ctx.letterSpacing="0px";
     ctx.strokeStyle=alpha(p.acc,.6);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-w/2-70,y+14);ctx.lineTo(cx-w/2-20,y+14);ctx.moveTo(cx+w/2+20,y+14);ctx.lineTo(cx+w/2+70,y+14);ctx.stroke()}
-  ctx.letterSpacing="1px";ctx.font="500 20px Outfit";ctx.textAlign="center";ctx.fillStyle=alpha(p.ink,.42);ctx.fillText("BilhetesDeNatal2026",W/2,H-14);ctx.letterSpacing="0px";
+  ctx.letterSpacing="1px";ctx.font="500 25px Outfit";ctx.textAlign="center";ctx.fillStyle=alpha(p.ink,.7);ctx.fillText(SITE.replace(/^https?:\/\//,""),W/2,H-13);ctx.letterSpacing="0px";
 }
 
 /* ---------- Estado e interface ---------- */
@@ -1400,7 +1421,9 @@ function mostra(foco){const P=PASSOS[passo],n=PASSOS.length;
   guarda.append(fotosEl);window.posSalvar=null;
   fala(P.f());const h=el("h3",{className:"w-q",id:"w-q",textContent:P.q,tabIndex:-1});corpo.replaceChildren(h,...P.ui());
   volta.hidden=passo===0;vai.hidden=passo===n-1;vai.textContent=passo===n-2?"Ficou pronto":"Continuar";
-  if(foco)h.focus({preventScroll:true})}
+  const grade=document.querySelector(".carta-grid");grade.classList.toggle("ver-cartao",passo>=n-2);
+  if(foco){h.focus({preventScroll:true});
+    if(narrow.matches)document.querySelector("#noel .bubble").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}}
 vai.onclick=()=>{const P=PASSOS[passo];if(P.ok&&!P.ok())return;passo=Math.min(PASSOS.length-1,passo+1);mostra(true)};
 volta.onclick=()=>{passo=Math.max(0,passo-1);mostra(true)};
 mostra(false);
