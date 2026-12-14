@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Bilhete de Natal</title>
 <meta name="description" content="Escreva o nome, escolha quem é a pessoa e receba uma frase de Natal pronta num cartão. 100 desenhos, 48 paletas e 20 letras, grátis, salvo como imagem para o WhatsApp.">
 <meta name="theme-color" content="#F6F1E8">
@@ -281,27 +281,119 @@
     .actions{flex-direction:column}
     .btn{flex:none;width:100%}
   }
-  /* Papai Noel no celular: pergunta logo no começo, botões lado a lado */
+  /* ===== Passo a passo sem rolagem: tudo do passo cabe na tela ===== */
+  .carta{padding:22px 0 28px}
+  .carta-in{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"ag papel" "cf papel";grid-template-rows:auto 1fr;gap:16px 40px}
+  .carta-grid{display:contents}
+  .ag{grid-area:ag;align-items:center;gap:16px}
+  .ag .avatar{width:84px;height:84px}
+  .carta h1{font-size:28px;margin:0 0 10px}
+  .andando .carta h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+  .bubble{padding:14px 20px;font-size:19px;line-height:1.4}
+  .cf.wiz{grid-area:cf;padding:20px 26px 0;display:flex;flex-direction:column;align-self:start;min-height:min(430px,calc(100dvh - 210px))}
+  .w-topo{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .w-topo>div{flex:1}
+  .w-topo .passo{margin:0 0 6px}.w-topo .barra{margin:0}
+  .w-ver{display:none}
+  .w-q{font-size:27px;margin-bottom:2px}
+  .w-body{gap:12px}
+  .w-body .sugs{margin:0}
+  .w-body .sug-card{font-size:18px;line-height:1.35;border-width:1.5px}
+  .temas.tres{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+  .temas.tres button{padding:0 6px;line-height:1.1}
+  .andando header .wrap{height:56px}
+  .temas.uma{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .temas.uma button{min-height:60px;font-size:20px}
+  .w-grid.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .w-grid .btn{min-height:60px;padding:6px 10px;line-height:1.2}
+  .w-body .btn-zap{margin-top:0}
+  .w-body .err,.ed .err{font-size:17px;font-weight:500;margin:0}
+  .btn:disabled{opacity:.45;cursor:default}
+  /* Voltar e Continuar sempre no mesmo lugar e sempre à vista */
+  .w-nav{position:sticky;bottom:0;z-index:2;margin:auto -26px 0;padding:14px 26px;background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+  .w-nav .btn{flex:1 1 0;width:auto;min-width:0;padding:0 12px;min-height:60px}
+  #w-vai{flex-grow:1.6}
+  .papel-box{grid-area:papel;order:0}
+  .papel-box .card-frame{position:static;padding:16px}
+  #wc{cursor:pointer;max-width:min(430px,calc((100dvh - 226px)*.8))}
+  .w-muda{display:flex;width:100%;margin-top:12px;min-height:56px}
+
+  /* Janela de mudança */
+  dialog.ed{width:min(640px,calc(100vw - 20px));max-height:calc(100dvh - 20px);border:0;border-radius:18px;padding:0;background:var(--surface);color:var(--ink);box-shadow:0 30px 80px -20px rgba(30,42,34,.55);overflow:hidden}
+  dialog.ed[open]{display:flex;flex-direction:column}
+  dialog.ed::backdrop{background:rgba(22,30,25,.6)}
+  .ed h2{margin:0;padding:18px 22px 12px;font-size:26px}
+  .ed h2:focus{outline:none}
+  .ed-meio{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:4px 22px 18px;min-height:0;flex:1 1 auto;overflow:auto}
+  #ec{width:100%;height:auto;aspect-ratio:4/5;border-radius:6px;box-shadow:0 2px 10px -2px rgba(30,42,34,.4);position:sticky;top:0}
+  .ed-corpo{display:grid;gap:12px;align-content:start;min-width:0}
+  .ed-corpo p{margin:0;font-size:18px}
+  .ed-corpo textarea{min-height:150px}
+  .ed .fotos legend,.ed #drag-hint{display:none}
+  .ed-menu{display:grid;gap:8px}
+  .ed-menu .btn{width:100%;justify-content:flex-start;text-align:left;min-height:56px}
+  .ed-pe{display:flex;gap:12px;padding:14px 22px;border-top:1px solid var(--line)}
+  .ed-pe .btn{flex:1 1 0;width:auto;min-height:60px}
+  .ed[data-tipo=ver] .ed-meio{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .ed[data-tipo=ver] #ec{position:static;max-width:min(420px,calc((100dvh - 210px)*.8))}
+  .ed[data-tipo=ver] .ed-corpo{display:none}
+  .ed[data-tipo=zap] #ec,.ed[data-tipo=novo] #ec,.ed[data-tipo=fim] #ec{display:none}
+  .ed[data-tipo=zap] .ed-meio,.ed[data-tipo=novo] .ed-meio,.ed[data-tipo=fim] .ed-meio{grid-template-columns:minmax(0,1fr)}
+  .aviso{position:fixed;z-index:40;left:50%;top:14px;transform:translate(-50%,-160%);margin:0;width:max-content;max-width:calc(100vw - 28px);padding:14px 20px;border-radius:14px;background:#1C4D2E;color:#fff;font-size:18px;font-weight:500;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:transform .25s,visibility .25s;visibility:hidden}
+  .aviso.on{transform:translate(-50%,0);visibility:visible}
+
   @media (max-width:900px){
-    .carta{padding:20px 0 40px}
-    .carta-in{gap:18px}
-    .ag{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px 14px;align-items:center}
-    .ag>div{display:contents}
-    .ag .avatar{width:64px;height:64px}
-    .carta h1{font-size:25px;margin:0}
-    .bubble{grid-column:1/-1;font-size:18px;padding:14px 18px}
-    .carta-grid{gap:18px}
-    .bubble{scroll-margin-top:12px}
-    .papel-box{order:1}
-    .carta-grid.ver-cartao .papel-box{order:-1}
-    .carta-grid.ver-cartao #wc{max-width:190px}
-    .carta-grid.ver-cartao .papel-box .hint{display:none}
-    .w-nav{margin-top:20px}
-    .w-nav .btn{flex:1 1 0;width:auto;min-width:0;padding:0 12px}
-    #w-vai{flex-grow:1.5}
-    .w-row .btn{flex:1 1 100%}
-    .w-q{font-size:26px}
+    .andando header{display:none}
+    .carta{padding:10px 0;display:grid;min-height:calc(100dvh - 69px)}
+    .andando .carta{min-height:100dvh}
+    .wrap.carta-in{width:100%;padding:0 12px;grid-template-columns:minmax(0,1fr);grid-template-areas:"ag" "cf";gap:10px}
+    .carta.ver-cartao .carta-in{grid-template-areas:"ag" "papel" "cf";grid-template-rows:auto auto 1fr}
+    .ag{flex-direction:row;gap:10px}
+    .ag .avatar{width:60px;height:60px}
+    .carta h1{font-size:23px;margin:0 0 8px}
+    .bubble{font-size:17px;padding:10px 14px}
+    .papel-box{display:none}
+    .ver-cartao .papel-box{display:block}
+    .papel-box .card-frame{padding:10px}
+    .papel-box .w-muda{display:none}
+    #wc{max-width:min(300px,calc((100dvh - 478px)*.8));min-width:112px}
+    .cf.wiz{align-self:stretch;min-height:0;padding:14px 16px 0}
+    .w-topo{margin-bottom:10px}
+    .w-ver:not([hidden]){display:flex;align-items:center;gap:8px;min-height:58px;padding:3px 12px 3px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 16px/1.15 var(--sans);text-align:left;cursor:pointer}
+    .w-ver canvas{width:40px;height:50px;border-radius:4px}
+    .w-ver:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+    .w-q{font-size:24px}
+    .w-body{gap:10px}
+    .w-info{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .temas.tres{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .temas.tres button{padding:0 4px;min-height:48px;line-height:1.1}
+    .w-body .sug-card{font-size:17px;padding:10px 12px}
+    .w-grid,.w-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+    .w-grid .btn{min-height:56px;font-size:17px}
+    .w-nav{margin:auto -16px 0;padding:10px 16px}
+    .ed h2{padding:14px 16px 8px;font-size:23px}
+    .ed-meio{grid-template-columns:92px minmax(0,1fr);gap:12px;padding:4px 16px 14px}
+    .ed[data-tipo=msg] .ed-meio,.ed[data-tipo=foto] .ed-meio{grid-template-columns:minmax(0,1fr)}
+    .ed[data-tipo=msg] #ec{display:none}
+    .ed[data-tipo=foto] #ec{width:128px;justify-self:center;z-index:2}
+    .ed-pe{padding:10px 16px}
   }
+  @media (max-width:560px){.w-nav .btn,.ed-pe .btn{flex:1 1 0;width:auto}#w-vai,#ed-ok{flex-grow:1.5}}
+  /* tela muito baixa: a fala repete o título do passo, então sai para dar lugar às opções */
+  @media (max-width:900px) and (max-height:610px){.andando .ag{display:none}.carta.ver-cartao .carta-in{grid-template-areas:"papel" "cf";grid-template-rows:auto 1fr}.andando .carta:not(.ver-cartao) .carta-in{grid-template-areas:"cf";grid-template-rows:1fr}#wc{max-width:min(300px,calc((100dvh - 388px)*.8))}}
+  .err.on{color:#A3261E}
+  .w-info{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .papel-box .card-frame{position:relative}
+  .exemplo .papel-box .card-frame::before{content:"Exemplo";position:absolute;z-index:1;top:0;left:0;padding:8px 16px;border-radius:16px 0 12px 0;background:var(--ink);color:#fff;font:500 17px var(--sans)}
+  .ao-lado p{margin:0;font-size:17px;line-height:1.35;color:var(--ink)}
+  @media (min-width:901px){.ao-lado{margin-top:10px;text-align:center}.ao-lado .btn{display:none}body:not(.andando) .ao-lado{display:none}#wc{max-width:min(430px,calc((100dvh - 262px)*.8))}}
+  @media (max-width:900px){.papel-box .card-frame{grid-template-columns:auto minmax(0,1fr);gap:14px;justify-items:start}.ao-lado{display:grid;gap:10px}.ao-lado .btn{width:100%;min-height:50px;font-size:17px;padding:0 8px}#wc{width:calc((100dvh - 478px)*.8)}}
+  @media (max-width:900px){.andando .carta:has(#w-corpo .err) .ag{display:none}}
+  @media (max-width:900px) and (max-height:610px){#wc{width:calc((100dvh - 388px)*.8)}}
+  .wiz .sug-card.minha span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .temas.tres button{min-height:48px}
+  .ed[data-tipo=zap] textarea{min-height:min(240px,34dvh)}
+  @media (max-width:900px){.ed[data-tipo=zap] textarea{min-height:min(190px,26dvh)}}
 </style>
 </head>
 <body>
@@ -452,8 +544,10 @@
 
       <div class="carta-grid">
         <div class="cf wiz">
-          <p class="passo" id="w-passo"></p>
-          <div class="barra" aria-hidden="true"><i id="w-barra"></i></div>
+          <div class="w-topo">
+            <div><p class="passo" id="w-passo"></p><div class="barra" aria-hidden="true"><i id="w-barra"></i></div></div>
+            <button type="button" class="w-ver" id="w-ver" hidden><canvas id="wt" width="120" height="150" aria-hidden="true"></canvas>Ver cartão</button>
+          </div>
           <div class="w-body" id="w-corpo"></div>
           <div class="w-nav">
             <button type="button" class="btn btn-ghost" id="w-volta">Voltar</button>
@@ -461,8 +555,8 @@
           </div>
         </div>
         <div class="papel-box">
-          <div class="card-frame"><canvas id="wc" width="540" height="675" role="img" aria-label="Prévia do cartão"></canvas></div>
-          <p class="hint">O cartão muda aqui a cada escolha.</p>
+          <div class="card-frame"><canvas id="wc" width="540" height="675" role="img" aria-label="Prévia do cartão"></canvas><div class="ao-lado"><p>Toque no cartão para mudar o nome, a frase ou a foto.</p><button type="button" class="btn btn-ghost" id="w-maior">Ver maior</button></div></div>
+          <button type="button" class="btn btn-ghost w-muda" id="w-muda" hidden>Mudar algo no cartão</button>
         </div>
       </div>
     </div>
@@ -515,6 +609,14 @@
     <p class="meta-note">WhatsApp é marca da Meta. Este site não é da Meta nem tem parceria com ela.</p>
   </div>
 </footer>
+
+<p class="aviso" id="aviso" role="status"></p>
+
+<dialog class="ed" id="ed" aria-labelledby="ed-t">
+  <h2 id="ed-t" tabindex="-1"></h2>
+  <div class="ed-meio"><canvas id="ec" width="540" height="675" role="img" aria-label="Como o cartão está ficando"></canvas><div class="ed-corpo" id="ed-corpo"></div></div>
+  <div class="ed-pe"><button type="button" class="btn btn-ghost" id="ed-no">Cancelar</button><button type="button" class="btn btn-primary" id="ed-ok">Salvar</button></div>
+</dialog>
 
 <dialog class="apoio" id="apoio" aria-labelledby="ap-title">
   <div class="ap-in">
@@ -1056,7 +1158,7 @@ for(let b=0;b<BGS.length;b++)for(let h=0;h<HERO.length;h++){
 /* ---------- Fotos ---------- */
 const SHAPES=[["arco","Arco"],["circulo","Círculo"],["polaroid","Polaroid"],["moldura","Moldura"]];
 const FILTERS=[["natural","Natural"],["quente","Quente"],["pb","Preto e branco"]];
-let SLOTS=[];
+let SLOTS=[],HIT={};
 function shapePath(ctx,s,x,y,w,h){ctx.beginPath();
   if(s==="circulo")ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2,0,TAU);
   else if(s==="arco"){const r=w/2;ctx.moveTo(x,y+h);ctx.lineTo(x,y+r);ctx.arc(x+r,y+r,r,Math.PI,0);ctx.lineTo(x+w,y+h);ctx.closePath()}
@@ -1154,9 +1256,10 @@ function drawCard(ctx,st,d){
   ctx.fillStyle=p.acc;ctx.font=t.greet;
   if(caps){ctx.letterSpacing="8px";ctx.fillText("FELIZ NATAL",cx+4,y+40)}else ctx.fillText("Feliz Natal,",cx,y+42);
   ctx.letterSpacing="0px";y+=48+22;
-  ctx.fillStyle=p.ink;ctx.letterSpacing=nls;ctx.font=t.name(ns*(t.nk||1));ctx.fillText(name,cx+(t.nameCaps?5:0),y+ns*.9);ctx.letterSpacing="0px";y+=ns*1.15+30;
-  ctx.font=t.msg(mpx);lines.forEach(l=>{ctx.fillText(l,cx,y+mpx);y+=lh});
-  if(signTxt){y+=34;ctx.font=t.sign;ctx.fillStyle=alpha(p.ink,.85);if(t.signCaps)ctx.letterSpacing="5px";ctx.fillText(signTxt,cx,y+50);ctx.letterSpacing="0px";y+=64}
+  HIT={};const y1=y;
+  ctx.fillStyle=p.ink;ctx.letterSpacing=nls;ctx.font=t.name(ns*(t.nk||1));ctx.fillText(name,cx+(t.nameCaps?5:0),y+ns*.9);ctx.letterSpacing="0px";y+=ns*1.15+30;HIT.nome=[y1,y];
+  const y2=y;ctx.font=t.msg(mpx);lines.forEach(l=>{ctx.fillText(l,cx,y+mpx);y+=lh});HIT.msg=[y2,y+10];const y3=y+10;
+  if(signTxt){y+=34;ctx.font=t.sign;ctx.fillStyle=alpha(p.ink,.85);if(t.signCaps)ctx.letterSpacing="5px";ctx.fillText(signTxt,cx,y+50);ctx.letterSpacing="0px";y+=64;HIT.de=[y3,y]}
   if(d.year){y+=40;ctx.font="600 28px Outfit";ctx.letterSpacing="7px";const txt="NATAL 2026",w=ctx.measureText(txt).width;
     ctx.fillStyle=p.acc;ctx.fillText(txt,cx+3.5,y+22);ctx.letterSpacing="0px";
     ctx.strokeStyle=alpha(p.acc,.6);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-w/2-70,y+14);ctx.lineTo(cx-w/2-20,y+14);ctx.moveTo(cx+w/2+20,y+14);ctx.lineTo(cx+w/2+70,y+14);ctx.stroke()}
@@ -1256,7 +1359,7 @@ function render(){
   drawCard(ctx,st,{name:dname(),msg:msg.value.trim()||" ",from:de.value.trim(),year:ano.checked,photos:fotos(),shape:shapeSel,filt:filtSel});
   syncFotoUI();
   mc.drawImage(cv,0,0,174,216);
-  const wc=document.getElementById("wc");if(wc)wc.getContext("2d").drawImage(cv,0,0,wc.width,wc.height);
+  ["wc","wt","ec"].forEach(id=>{const k=$(id);k.getContext("2d").drawImage(cv,0,0,k.width,k.height)});
   const label=`${COMP[st.ci].n} · ${PAL[st.pi].n} · Letra ${TYPE[st.ti].n}`;
   $("mname").textContent=label;$("mini-name").textContent=label;
   $("sw-dot").style.background=PAL[st.pi].bg;
@@ -1347,84 +1450,136 @@ if(!framed&&navigator.canShare&&navigator.canShare({files:[new File([new Blob()]
 
 /* ---------- Papai Noel: passo a passo do cartão ---------- */
 {
-const corpo=$("w-corpo"),bub=$("bubble"),volta=$("w-volta"),vai=$("w-vai");
+const corpo=$("w-corpo"),bub=$("bubble"),volta=$("w-volta"),vai=$("w-vai"),secao=$("noel");
 const fotosEl=document.querySelector("fieldset.fotos"),guarda=fotosEl.parentNode;
 const podeComp=(()=>{try{return !framed&&!!navigator.canShare&&navigator.canShare({files:[new File([new Blob()],"x.png",{type:"image/png"})]})}catch(e){return false}})();
-let passo=0;window.posSalvar=null;
+let passo=0,relOk=false,hist=[],zapTxt=null,zapFone="",modo="salvo",minha=null;window.posSalvar=null;
 const el=(t,p={})=>Object.assign(document.createElement(t),p);
 const nomeTxt=()=>nome.value.trim();
 const fala=t=>{bub.textContent=t};
-function chips(items,cur,onPick){const box=el("div",{className:"temas"});box.setAttribute("role","group");box.setAttribute("aria-labelledby","w-q");
+const semPerder=f=>{const era=minha!==null&&msg.value===minha;f();if(era){msg.value=minha;render()}};
+const erro=t=>{const a=corpo.querySelector(".err");if(a)a.remove();const p=el("p",{className:"err on",textContent:t});p.setAttribute("role","alert");corpo.querySelector(".w-q").after(p);scrollTo(0,0);return false};
+const limpaErro=()=>document.querySelectorAll("#w-corpo .err,#ed-corpo>.err").forEach(e=>e.remove());
+function chips(items,cur,onPick,cls=""){const box=el("div",{className:"temas "+cls});box.setAttribute("role","group");box.setAttribute("aria-labelledby","w-q");
   items.forEach(([v,l])=>{const b=el("button",{type:"button",textContent:l});b.setAttribute("aria-pressed",String(v===cur));
-    b.onclick=()=>{onPick(v);[...box.children].forEach(o=>o.setAttribute("aria-pressed",String(o===b)))};box.append(b)});return box}
-function campo(src,ph){const i=el("input",{type:"text",value:src.value,placeholder:ph,maxLength:28,autocomplete:"off"});i.setAttribute("aria-labelledby","w-q");
-  i.oninput=()=>{src.value=i.value;src.dispatchEvent(new Event("input"))};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();vai.click()}};return i}
+    b.onclick=()=>{onPick(v);limpaErro();[...box.children].forEach(o=>o.setAttribute("aria-pressed",String(o===b)))};box.append(b)});return box}
+function campo(src,ph,enter){const i=el("input",{type:"text",value:src.value,placeholder:ph,maxLength:28,autocomplete:"off"});i.setAttribute("aria-labelledby",enter?"ed-t":"w-q");
+  i.enterKeyHint=enter?"done":"next";i.oninput=()=>{src.value=i.value;src.dispatchEvent(new Event("input"));limpaErro()};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();(enter||vai).click()}};return i}
 function botao(txt,fn,cls="btn btn-ghost"){const b=el("button",{type:"button",className:cls,textContent:txt});b.onclick=fn;return b}
 const visual=()=>`Desenho ${st.ci+1} de ${COMP.length}: ${COMP[st.ci].n}. Cores: ${PAL[st.pi].n}. Letra: ${TYPE[st.ti].n}.`;
-function zapMsg(){const d=de.value.trim();return `Oi, ${nomeTxt()}! Fiz este cartão de Natal especialmente para você. Feliz Natal!${d?`\n\nCom carinho, ${d}`:""}\n\nFaça o seu cartão de Natal grátis: ${SITE.trim()||"(endereço do site)"}`}
+function zapMsg(){const d=de.value.trim();return `Oi, ${nomeTxt()}! Fiz este cartão de Natal especialmente para você. Feliz Natal!${d?`\n\nCom carinho, ${d}`:""}\n\nFaça o seu cartão de Natal grátis: ${SITE}`}
+let avT=0;function aviso(t){const a=$("aviso");a.textContent=t;a.classList.add("on");clearTimeout(avT);avT=setTimeout(()=>a.classList.remove("on"),5000)}
+
+/* ----- Janela de mudança: Salvar e Cancelar sempre à vista; Cancelar desfaz tudo ----- */
+const ed=$("ed"),edC=$("ed-corpo"),edOk=$("ed-ok"),edNo=$("ed-no");let antes=null,aoSalvar=null;
+const foto1=()=>({nome:nome.value,de:de.value,msg:msg.value,st:{...st},ph:[...slotPh],aj:slotPh.map(p=>p&&{zoom:p.zoom,px:p.px,py:p.py}),shapeSel,filtSel});
+function volta1(s){nome.value=s.nome;de.value=s.de;msg.value=s.msg;Object.assign(st,s.st);s.ph.forEach((p,i)=>{slotPh[i]=p;if(p)Object.assign(p,s.aj[i])});shapeSel=s.shapeSel;filtSel=s.filtSel;adjIdx=0;renderSlots();render()}
+function janela(tipo,titulo,itens,{ok="Salvar",no="Cancelar",salvar=null}={}){
+  $("aviso").classList.remove("on");antes=antes||foto1();aoSalvar=salvar;guarda.append(fotosEl);
+  ed.dataset.tipo=tipo;$("ed-t").textContent=titulo;edC.replaceChildren(...itens);
+  edOk.hidden=!ok;edOk.textContent=ok||"";edNo.hidden=!no;edNo.textContent=no||"";
+  if(!ed.open)ed.showModal();edC.scrollTop=0;render();
+  const f=edC.querySelector("input[type=text],textarea");if(f)f.focus();else $("ed-t").focus()}
+function fecha(){guarda.append(fotosEl);antes=null;aoSalvar=null;if(ed.open)ed.close()}
+function cancela(){const s=antes;fecha();if(s)volta1(s);mostra(false)}
+edNo.onclick=cancela;ed.addEventListener("cancel",e=>{if(e.target===ed){e.preventDefault();cancela()}});
+edOk.onclick=()=>{if(aoSalvar&&aoSalvar()===false)return;fecha();mostra(false)};
+const errEd=t=>{let p=edC.querySelector(".err");if(!p){p=el("p",{className:"err on"});p.setAttribute("role","alert");const c=edC.querySelector("input[type=text],textarea");c?c.after(p):edC.prepend(p)}p.textContent=t;p.scrollIntoView({block:"nearest"});return false};
+const salvo=()=>aviso("Pronto! A mudança foi salva.");
+const MUDA={
+  nome:()=>janela("nome","Mudar o nome",[campo(nome,"Ex.: Vó Maria",edOk)],{salvar:()=>nomeTxt()?salvo():errEd("Escreva o nome de quem vai receber.")}),
+  de:()=>janela("de","Mudar quem assina",[campo(de,"Ex.: Vô José",edOk),el("p",{className:"hint",textContent:"Pode deixar em branco."})],{salvar:salvo}),
+  msg:(propria)=>{const t=el("textarea",{value:propria?(minha||""):msg.value,maxLength:220,placeholder:"Escreva aqui a sua frase"}),ant=[];t.setAttribute("aria-labelledby","ed-t");
+    const usa=v=>{t.value=v;msg.value=v;render();limpaErro();desf.disabled=!ant.length},guardaT=()=>{if(ant[ant.length-1]!==t.value)ant.push(t.value)};
+    const desf=botao("Desfazer",()=>{if(ant.length)usa(ant.pop())});desf.disabled=true;
+    t.oninput=()=>{msg.value=t.value;render();limpaErro()};
+    const g=el("div",{className:"w-grid tres"});
+    g.append(botao("Apagar tudo",()=>{guardaT();usa("");t.focus()}),botao("Outra frase pronta",()=>{guardaT();const L=list();sp=(Math.max(L.indexOf(msg.value),sp)+1)%L.length;usa(L[sp])}),desf);
+    janela("msg",propria&&!minha?"Escreva a sua frase":"Mudar a frase",propria&&!minha?[t]:[t,g],{salvar:()=>msg.value.trim()?(list().includes(msg.value)||(minha=msg.value),salvo()):errEd("Escreva uma frase para o cartão, ou toque em Cancelar.")});if(propria){msg.value=t.value;render()}},
+  foto:()=>janela("foto","Pôr foto no cartão",[fotosEl],{salvar:salvo}),
+  zap:()=>{const m=el("textarea",{id:"w-msg",value:zapTxt??zapMsg(),maxLength:600}),f=el("input",{type:"text",id:"w-fone",inputMode:"tel",value:zapFone,placeholder:"Ex.: 11 98765-4321",autocomplete:"off"});
+    f.oninput=limpaErro;f.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();edOk.click()}};janela("zap",podeComp?"Mensagem do WhatsApp":"Número e mensagem do WhatsApp",[...(podeComp?[]:[el("label",{htmlFor:"w-fone",textContent:"Número de quem vai receber, com DDD (se quiser)"}),f]),el("label",{htmlFor:"w-msg",textContent:"Mensagem que vai junto com o cartão"}),m],
+      {salvar:()=>{const n=f.value.replace(/\D/g,"");if(n&&n.length<10)return errEd("O número está incompleto. Escreva o DDD e o número, ou deixe em branco.");zapFone=f.value;zapTxt=m.value.trim()===zapMsg()?null:m.value.trim();salvo()}})},
+  menu:()=>{const b=el("div",{className:"ed-menu"});
+    [["O nome de quem recebe","nome"],["A frase","msg"],["Quem assina","de"],["O desenho, as cores e a letra","visual"],["A foto","foto"],[podeComp?"A mensagem do WhatsApp":"O número e a mensagem do WhatsApp","zap"]].forEach(([t,k])=>{if(k==="zap"&&passo<6||k==="visual"&&passo===5)return;
+      b.append(botao(t,()=>{if(k==="visual"){fecha();passo=5;mostra(true)}else MUDA[k]()}))});
+    janela("menu","O que você quer mudar?",[b],{ok:"",no:"Fechar"})},
+  ver:()=>janela("ver","Seu cartão",[],{ok:"Fechar",no:""}),
+  novo:()=>janela("novo","Fazer outro cartão?",[el("p",{textContent:"Este cartão vai sair da tela. Se ainda não mandou nem salvou a imagem, toque em Cancelar e faça isso primeiro."})],
+    {ok:"Fazer outro",salvar:()=>{antes=null;nome.value="";minha=null;resetSugs();zapTxt=null;zapFone="";relOk=false;hist=[];slotPh[0]=slotPh[1]=null;renderSlots();nome.dispatchEvent(new Event("input"));passo=0}})
+};
+const ch=PIX.chave.trim(),pn=(PIX.nome||RESP.nome).trim();
+function apoioBox(){const ap=el("div",{className:"w-apoio"});
+  ap.append(el("p",{textContent:"O Bilhete de Natal é gratuito. Se quiser ajudar a manter o site no ar, pode doar qualquer valor pelo Pix. É opcional."}),el("p",{className:"w-chave",textContent:`Chave Pix: ${ch}`}));
+  const cp=botao("Copiar a chave Pix",async()=>{try{await navigator.clipboard.writeText(ch);cp.textContent="Chave copiada! Cole no app do banco, em Pix.";track("chave_copiada")}catch(er){cp.textContent="Segure o dedo na chave acima para copiar"}});
+  ap.append(cp,botao("Ver o QR Code do Pix",()=>openApoio(false)),el("p",{className:"ap-warn",textContent:`Antes de confirmar, veja se o nome que aparece no seu banco é ${pn||"o do responsável pelo site"}. Nós nunca pedimos senha, código, número de cartão ou dados do banco.`}));return ap}
+const FIM={
+  salvo:["Guardando o seu cartão","Se o aparelho perguntar onde guardar, toque em Salvar. Depois, no celular, procure o cartão na Galeria. No computador, procure na pasta Downloads."],
+  zap:["Falta mandar o cartão","A imagem vai para o seu aparelho e o WhatsApp vai abrir com a mensagem. Na conversa, toque no clipe ou no + e escolha a imagem do cartão."],
+  enviado:["Tudo certo!","O cartão foi para o aplicativo que você escolheu. Confira lá se ele foi enviado."]};
+const sucesso=()=>{const [t,x]=FIM[modo];janela("fim",t,[el("p",{className:"w-ok",textContent:x}),...(ch?[apoioBox()]:[])],{ok:"Entendi",no:""})};
+
+nome.addEventListener("input",()=>document.body.classList.toggle("exemplo",!nomeTxt()));
+/* tocar no próprio cartão abre a mudança daquela parte */
+$("wc").onclick=e=>{const r=$("wc").getBoundingClientRect(),pt={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
+  if(passo===0)return;
+  if(fotos().length&&hitSlot(pt))return MUDA.foto();
+  const k=Object.keys(HIT).find(k=>pt.y>=HIT[k][0]&&pt.y<=HIT[k][1]);k?MUDA[k]():MUDA.menu()};
+$("w-muda").onclick=()=>MUDA.menu();$("w-ver").onclick=$("w-maior").onclick=()=>MUDA.ver();
+
 const PASSOS=[
- {q:"Para quem é o cartão?",f:()=>"Ho, ho, ho! Que bom ver você por aqui. Vamos fazer juntos um cartão de Natal bem bonito. Primeiro me diga: para quem é o cartão?",
+ {q:"Para quem é o cartão?",f:()=>"Ho, ho, ho! Vamos fazer um cartão de Natal. Escreva o nome da pessoa e toque em Continuar.",
   ui:()=>[campo(nome,"Ex.: Vó Maria")],
-  ok:()=>nomeTxt()?true:(fala("Escreva o nome de quem vai receber, que eu coloco no cartão para você."),false)},
- {q:"Quem é essa pessoa para você?",f:()=>`Que nome bonito! E quem é ${nomeTxt()} para você? Toque em uma das opções.`,
-  ui:()=>[chips(REL,rel.value,v=>{rel.value=v;resetSugs()})]},
- {q:"Como você quer a mensagem?",f:()=>"Agora me diga o jeito da mensagem: mais carinhosa, mais divertida ou com fé?",
-  ui:()=>[chips([["carinho","Carinhosa"],["divertido","Divertida"],["fe","Com fé"]],tom(),v=>{document.querySelector(`input[name=tom][value="${v}"]`).checked=true;resetSugs()})]},
- {q:"Escolha a frase do cartão",f:()=>"Separei algumas frases para você. Toque na que mais combinar. Se nenhuma servir, eu mostro outras.",
-  ui(){const L=list(),box=el("div",{className:"sugs"});
-    for(let i=0;i<3;i++){const idx=(sp+i)%L.length,b=el("button",{type:"button",className:"sug-card"});b.setAttribute("aria-pressed",String(msg.value===L[idx]));
-      b.append(el("span",{className:"dot"}),el("span",{textContent:L[idx]}));b.onclick=()=>{pick(idx);mostra()};box.append(b)}
-    const acoes=el("div",{className:"w-row"});
-    acoes.append(botao("Ver outras frases",()=>{sp=(sp+3)%L.length;mostra()}),botao("Me surpreenda",()=>{$("surpresa").click();mostra()}));
-    const t=el("textarea",{value:msg.value,maxLength:220});t.setAttribute("aria-label","Frase do cartão, você pode mudar as palavras");
-    t.oninput=()=>{msg.value=t.value;msg.dispatchEvent(new Event("input"))};
-    return [box,acoes,el("p",{className:"hint",textContent:"Quer mudar alguma palavra? Pode escrever aqui:"}),t]},
-  ok:()=>msg.value.trim()?true:(fala("Escolha uma frase, ou escreva a sua, para eu colocar no cartão."),false)},
- {q:"Quem está mandando o cartão?",f:()=>"Agora escreva o seu nome, para assinar o cartão. Se preferir, pode deixar em branco.",
+  ok:()=>nomeTxt()?true:erro("Escreva o nome para continuar.")},
+ {q:"Quem é essa pessoa?",f:()=>`O que ${nomeTxt()} é para você? Toque em uma das opções.`,
+  ui:()=>[chips(REL.map(([v,l])=>[v,v==="outro"?"Outra pessoa":l]),relOk?rel.value:null,v=>{relOk=true;if(rel.value!==v){rel.value=v;semPerder(resetSugs)}},"tres")],
+  ok:()=>relOk?true:erro("Falta tocar em uma das opções.")},
+ {q:"Como você quer a frase?",f:()=>"Agora me diga o jeito da frase do cartão.",
+  ui:()=>[chips([["carinho","Carinhosa"],["divertido","Engraçada"],["fe","Com fé"]],tom(),v=>{document.querySelector(`input[name=tom][value="${v}"]`).checked=true;semPerder(resetSugs)},"uma")]},
+ {q:"Escolha a frase",f:()=>"Toque na frase de que você mais gostar.",
+  ui(){const L=list(),n=innerHeight<(narrow.matches?720:780)?2:3,box=el("div",{className:"sugs"});
+    if(!L.includes(msg.value)&&msg.value.trim())minha=msg.value;
+    const ids=Array.from({length:minha?n-1:n},(_,i)=>(sp+i)%L.length);
+    const card=(txt,on,fn,cls="")=>{const b=el("button",{type:"button",className:"sug-card"+cls});b.setAttribute("aria-pressed",String(on));b.append(el("span",{className:"dot"}),el("span",{textContent:txt}));b.onclick=fn;box.append(b)};
+    if(minha)card(minha,msg.value===minha,()=>{msg.value=minha;render();mostra(false)}," minha");
+    ids.forEach(i=>card(L[i],msg.value===L[i],()=>{msg.value=L[i];render();mostra(false)}));
+    const acoes=el("div",{className:"w-grid"});
+    acoes.append(botao("Ver outras frases",()=>{sp=(sp+ids.length)%L.length;if(msg.value!==minha)msg.value=L[sp];render();mostra(false)}),botao(minha?"Mudar a minha":"Escrever a minha",()=>MUDA.msg(true)));
+    return [box,acoes]},
+  ok:()=>msg.value.trim()?true:erro("Escolha uma frase para continuar.")},
+ {q:"Quem está mandando?",f:()=>"Escreva o seu nome, para assinar o cartão. Se quiser, deixe em branco.",
   ui:()=>[campo(de,"Ex.: Vô José")]},
- {q:"Deixe o cartão com a sua cara",f:()=>"Toque nos botões e veja o cartão mudar. Quando gostar, é só continuar.",
-  ui(){const info=el("p",{className:"hint",textContent:visual()}),g=el("div",{className:"w-grid"});
-    const mexe=(k,L)=>()=>{st[k]=(st[k]+1)%L;render();info.textContent=visual()};
-    g.append(botao("Outro desenho",mexe("ci",COMP.length)),botao("Outras cores",mexe("pi",PAL.length)),botao("Outra letra",mexe("ti",TYPE.length)),botao("Sortear tudo",()=>{$("sortear").click();info.textContent=visual()}));
-    return [g,info,fotosEl]}},
- {q:"Pronto! Agora é só enviar",f:()=>`Ficou lindo! Toque no botão verde para mandar o cartão para ${nomeTxt()} pelo WhatsApp. Feliz Natal!`,
+ {q:"Gostou do cartão?",f:()=>"Toque nos botões para trocar. Quando gostar, toque em Ficou pronto.",
+  ui(){const info=el("p",{className:"hint w-info",textContent:visual()}),g=el("div",{className:"w-grid tres"});info.setAttribute("aria-live","polite");
+    const desf=botao("Desfazer",()=>{if(hist.length){Object.assign(st,hist.pop());fim()}});
+    const fim=()=>{render();info.textContent=visual();desf.disabled=!hist.length};
+    const mexe=f=>()=>{hist.push({...st});f();fim()};
+    g.append(botao("Trocar desenho",mexe(()=>{st.ci=(st.ci+1)%COMP.length})),botao("Trocar cores",mexe(()=>{st.pi=(st.pi+1)%PAL.length})),botao("Trocar letra",mexe(()=>{st.ti=(st.ti+1)%TYPE.length})),
+      botao(fotos().length?"Mudar foto":"Pôr foto",()=>MUDA.foto()),botao("Trocar tudo",mexe(()=>$("sortear").click())),desf);
+    desf.disabled=!hist.length;return [g,info]}},
+ {q:"Pronto! Agora é só mandar",f:()=>"Ficou lindo! Toque no botão verde para mandar pelo WhatsApp.",
   ui(){
     let arquivo=null;cv.toBlob(b=>{if(b)arquivo=new File([b],fileName(),{type:"image/png"})},"image/png");
-    const m=el("textarea",{id:"w-msg",value:zapMsg(),maxLength:600});
-    const fone=el("input",{type:"text",id:"w-fone",inputMode:"tel",placeholder:"Ex.: 11 98765-4321",autocomplete:"off"});
-    const env=el("a",{className:"btn btn-zap",target:"_blank",rel:"noopener",textContent:"Enviar o cartão pelo WhatsApp"});
-    const ok=el("p",{className:"w-ok",hidden:true});ok.setAttribute("aria-live","polite");
-    const upd=()=>{let ph=fone.value.replace(/\D/g,"");if(ph.length===10||ph.length===11)ph="55"+ph;env.href="https://wa.me/"+(ph.length>=12?ph:"")+"?text="+encodeURIComponent(m.value.trim())};
-    fone.oninput=upd;m.oninput=upd;upd();
+    const texto=zapTxt??zapMsg();let ph=zapFone.replace(/\D/g,"");if(ph.length===10||ph.length===11)ph="55"+ph;
+    const env=el("a",{className:"btn btn-zap",target:"_blank",rel:"noopener",textContent:"Mandar pelo WhatsApp",href:"https://wa.me/"+(ph.length>=12?ph:"")+"?text="+encodeURIComponent(texto)});
     env.onclick=e=>{
       if(podeComp&&arquivo){e.preventDefault();
-        navigator.share({files:[arquivo],text:m.value.trim()}).then(()=>{track("compartilhado");posSalvar()}).catch(()=>{});return}
+        navigator.share({files:[arquivo],text:texto}).then(()=>{track("compartilhado");modo="enviado";sucesso()}).catch(er=>{if(er&&er.name==="AbortError")aviso("O cartão não foi enviado. Ele continua aqui na tela.");else{modo="salvo";$("baixar").click()}});return}
       try{if(navigator.clipboard&&window.ClipboardItem)navigator.clipboard.write([new ClipboardItem({"image/png":new Promise(r=>cv.toBlob(r,"image/png"))})]).catch(()=>{})}catch(er){}
-      $("baixar").click();
-      ok.hidden=false;ok.textContent="A imagem do cartão foi salva no seu aparelho e o WhatsApp vai abrir com a mensagem. Na conversa, toque no clipe ou no + e escolha a imagem. No computador, também dá para colar a imagem com Ctrl+V."};
-    const ch=PIX.chave.trim(),pn=(PIX.nome||RESP.nome).trim();
-    const ap=el("div",{className:"w-apoio",hidden:true});
-    ap.append(el("p",{className:"w-ap-t",textContent:"Seu cartão está pronto!"}),
-      el("p",{textContent:"O Bilhete de Natal é gratuito e vai continuar assim. Se quiser ajudar a manter o site no ar, pode doar qualquer valor pelo Pix. É opcional."}),
-      el("p",{className:"w-chave",textContent:ch?`Chave Pix: ${ch}`:"Chave Pix: (ainda não configurada)"}));
-    if(ch){const cp=botao("Copiar a chave Pix",async()=>{try{await navigator.clipboard.writeText(ch);cp.textContent="Chave copiada! Cole no app do banco, em Pix.";track("chave_copiada")}catch(er){cp.textContent="Segure o dedo na chave acima para copiar"}});ap.append(cp)}
-    if(hasPix)ap.append(botao("Ver o QR Code do Pix",()=>openApoio(false)));
-    ap.append(el("p",{className:"ap-warn",textContent:`Antes de confirmar, veja se o nome que aparece no seu banco é ${pn||"o do responsável pelo site"}. Nós nunca pedimos senha, código, número de cartão ou dados do banco.`}));
-    window.posSalvar=()=>{ap.hidden=!ch};
-    return [el("label",{htmlFor:"w-msg",textContent:"Mensagem que vai junto com o cartão"}),m,
-      el("label",{htmlFor:"w-fone",textContent:"WhatsApp de quem vai receber (com DDD, opcional)"}),fone,
-      env,ok,botao("Só salvar a imagem",()=>$("baixar").click()),ap,
-      botao("Fazer outro cartão",()=>{nome.value="";nome.dispatchEvent(new Event("input"));passo=0;mostra(true)},"link")]}}
+      modo="zap";aviso("Salvando o cartão, espere um instante…");$("baixar").click()};
+    window.posSalvar=sucesso;
+    const g=el("div",{className:"w-grid"+(podeComp?"":" tres")});g.append(botao("Salvar a imagem",()=>{modo="salvo";aviso("Salvando o cartão, espere um instante…");$("baixar").click()}),botao("Mudar algo",()=>MUDA.menu()));if(!podeComp)g.append(botao(zapFone?"Mudar número":"Pôr número",()=>MUDA.zap()));
+    return [env,g]}}
 ];
-function mostra(foco){const P=PASSOS[passo],n=PASSOS.length;
+function mostra(foco){const P=PASSOS[passo],n=PASSOS.length,ult=passo===n-1;
   $("w-passo").textContent=`Passo ${passo+1} de ${n}`;$("w-barra").style.width=`${(passo+1)/n*100}%`;
-  guarda.append(fotosEl);window.posSalvar=null;
-  fala(P.f());const h=el("h3",{className:"w-q",id:"w-q",textContent:P.q,tabIndex:-1});corpo.replaceChildren(h,...P.ui());
-  volta.hidden=passo===0;vai.hidden=passo===n-1;vai.textContent=passo===n-2?"Ficou pronto":"Continuar";
-  const grade=document.querySelector(".carta-grid");grade.classList.toggle("ver-cartao",passo>=n-2);
-  if(foco){h.focus({preventScroll:true});
-    if(narrow.matches)document.querySelector("#noel .bubble").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}}
-vai.onclick=()=>{const P=PASSOS[passo];if(P.ok&&!P.ok())return;passo=Math.min(PASSOS.length-1,passo+1);mostra(true)};
+  if(!ed.open)guarda.append(fotosEl);window.posSalvar=null;
+  fala(P.f());const h=el("h3",{className:"w-q",id:"w-q",textContent:typeof P.q==="function"?P.q():P.q,tabIndex:-1});corpo.replaceChildren(h,...P.ui());
+  volta.hidden=passo===0;vai.textContent=ult?"Fazer outro":passo===n-2?"Ficou pronto":"Continuar";vai.className="btn "+(ult?"btn-ghost":"btn-primary");
+  document.body.classList.toggle("exemplo",!nomeTxt());secao.classList.toggle("ver-cartao",passo>=n-2);document.body.classList.toggle("andando",passo>0);
+  $("w-ver").hidden=passo===0||passo>=n-2;$("w-muda").hidden=passo===0||ult;
+  if(foco){$("aviso").classList.remove("on");h.focus({preventScroll:true});scrollTo(0,0)}}
+vai.onclick=()=>{if(passo===PASSOS.length-1)return MUDA.novo();const P=PASSOS[passo];if(P.ok&&!P.ok())return;passo++;mostra(true)};
 volta.onclick=()=>{passo=Math.max(0,passo-1);mostra(true)};
 mostra(false);
 }
