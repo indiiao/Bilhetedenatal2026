@@ -387,9 +387,9 @@
   .exemplo .papel-box .card-frame::before{content:"Exemplo";position:absolute;z-index:1;top:0;left:0;padding:8px 16px;border-radius:16px 0 12px 0;background:var(--ink);color:#fff;font:500 17px var(--sans)}
   .ao-lado p{margin:0;font-size:17px;line-height:1.35;color:var(--ink)}
   @media (min-width:901px){.ao-lado{margin-top:10px;text-align:center}.ao-lado .btn{display:none}body:not(.andando) .ao-lado{display:none}#wc{max-width:min(430px,calc((100dvh - 262px)*.8))}}
-  @media (max-width:900px){.papel-box .card-frame{grid-template-columns:auto minmax(0,1fr);gap:14px;justify-items:start}.ao-lado{display:grid;gap:10px}.ao-lado .btn{width:100%;min-height:50px;font-size:17px;padding:0 8px}#wc{width:calc((100dvh - 478px)*.8)}}
+  @media (max-width:900px){.papel-box .card-frame{grid-template-columns:auto minmax(0,1fr);gap:14px;justify-items:start}.ao-lado{display:grid;gap:10px}.ao-lado .btn{width:100%;min-height:50px;font-size:17px;padding:0 8px}#wc{width:min(calc((100dvh - 478px)*.8),calc(100vw - 200px))}.ao-lado{min-width:120px}}
   @media (max-width:900px){.andando .carta:has(#w-corpo .err) .ag{display:none}}
-  @media (max-width:900px) and (max-height:610px){#wc{width:calc((100dvh - 388px)*.8)}}
+  @media (max-width:900px) and (max-height:610px){#wc{width:min(calc((100dvh - 388px)*.8),calc(100vw - 200px))}}
   .wiz .sug-card.minha span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .temas.tres button{min-height:48px}
   .ed[data-tipo=zap] textarea{min-height:min(240px,34dvh)}
