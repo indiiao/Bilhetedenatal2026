@@ -407,6 +407,40 @@
   .apoio .ap-warn{margin:12px 0 0;font-size:16px;line-height:1.35;padding:10px 12px}
   .ap-foot{margin-top:12px}.ap-foot .btn{width:100%;min-height:50px}
   .w-apoio{padding:14px}.w-apoio .btn{width:100%}
+  /* Como faço? */
+  .w-ajuda{flex:none;min-height:48px;padding:6px 16px;border:1.5px solid var(--pine);border-radius:10px;background:var(--surface);color:var(--pine);font:500 16px/1.15 var(--sans);cursor:pointer}
+  .w-ajuda:hover{background:#E8F0E8}
+  .w-ajuda:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+  @media (max-width:900px){.w-topo{gap:8px}.w-ajuda{width:76px;padding:4px 6px}.w-ver:not([hidden]){width:110px;padding-right:6px}.w-topo .passo{white-space:nowrap}}
+  dialog.guia{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden}
+  dialog.guia::backdrop{background:transparent}
+  .g-anel{position:absolute;border:3px solid #FFD27A;border-radius:14px;box-shadow:0 0 0 100vmax rgba(14,24,18,.6);pointer-events:none;transition:left .3s,top .3s,width .3s,height .3s}
+  .g-mao{position:absolute;width:46px;height:54px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));animation:toque 1.6s ease-in-out infinite}
+  @keyframes toque{0%{transform:translate(24px,32px)}45%{transform:translate(0,0)}55%{transform:translate(0,0) scale(.86)}65%,100%{transform:translate(0,0)}}
+  .g-caixa{position:absolute;left:12px;right:12px;margin:0 auto;max-width:520px;background:var(--surface);color:var(--ink);border-radius:16px;padding:16px 18px;box-shadow:0 20px 50px -16px rgba(0,0,0,.6)}
+  .g-num{margin:0 0 4px;font-size:16px;color:var(--muted)}
+  .g-txt{margin:0 0 12px;font-size:19px;line-height:1.4}
+  .g-pe{display:flex;gap:10px}.g-pe .btn{flex:1 1 0;width:auto;min-height:52px}
+  @media (prefers-reduced-motion:reduce){.g-mao{animation:none}.g-anel{transition:none}}
+  /* Boas-vindas */
+  .ed[data-tipo=oi] #ec{display:none}
+  .ed[data-tipo=oi] .ed-meio{grid-template-columns:minmax(0,1fr)}
+  .oi-passos{margin:2px 0;padding:0;list-style:none;counter-reset:oi;display:grid;gap:6px}
+  .oi-passos li{counter-increment:oi;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;font-size:19px;line-height:1.3}
+  .oi-passos li::before{content:counter(oi);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font:600 20px var(--sans)}
+  .ed-corpo p.oi-nota{font-size:17px}
+  /* Teclado aberto no celular: some o que não é essencial e os botões ficam logo acima do teclado */
+  @media (max-width:900px){
+    .teclado header,.teclado .ag,.teclado .papel-box{display:none}
+    .teclado .carta{min-height:0}
+    .teclado .carta-in{grid-template-areas:"cf"!important;grid-template-rows:auto!important}
+    .teclado .w-nav{position:fixed;z-index:35;left:12px;right:12px;bottom:auto;top:calc(var(--vvt,0px) + var(--vvh,100dvh) - var(--navh,77px));margin:0;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 18px -12px rgba(0,0,0,.35)}
+    .teclado .cf.wiz{padding-bottom:var(--navh,77px)}
+    .teclado dialog.ed{margin:calc(var(--vvt,0px) + 8px) auto auto;max-height:calc(var(--vvh,100dvh) - 16px)}
+    .teclado .ed-meio{grid-template-columns:minmax(0,1fr)}
+    .teclado .ed-meio #ec{display:none}
+    .teclado .ed[data-tipo=zap] textarea,.teclado .ed-corpo textarea{min-height:72px}
+  }
 </style>
 </head>
 <body>
@@ -559,6 +593,7 @@
         <div class="cf wiz">
           <div class="w-topo">
             <div><p class="passo" id="w-passo"></p><div class="barra" aria-hidden="true"><i id="w-barra"></i></div></div>
+            <button type="button" class="w-ajuda" id="w-ajuda">Como faço?</button>
             <button type="button" class="w-ver" id="w-ver" hidden><canvas id="wt" width="120" height="150" aria-hidden="true"></canvas>Ver cartão</button>
           </div>
           <div class="w-body" id="w-corpo"></div>
@@ -629,6 +664,16 @@
   <h2 id="ed-t" tabindex="-1"></h2>
   <div class="ed-meio"><canvas id="ec" width="540" height="675" role="img" aria-label="Como o cartão está ficando"></canvas><div class="ed-corpo" id="ed-corpo"></div></div>
   <div class="ed-pe"><button type="button" class="btn btn-ghost" id="ed-no">Cancelar</button><button type="button" class="btn btn-primary" id="ed-ok">Salvar</button></div>
+</dialog>
+
+<dialog class="guia" id="guia" aria-labelledby="g-txt">
+  <div class="g-anel" id="g-anel" aria-hidden="true"></div>
+  <svg class="g-mao" id="g-mao" viewBox="0 0 48 56" aria-hidden="true"><path d="M20 6a4 4 0 0 1 8 0v18h1a4 4 0 0 1 4 3 4 4 0 0 1 7 3v10c0 8-6 14-14 14h-2c-6 0-10-3-13-8l-5-9a4 4 0 0 1 6-5l4 5V6z" fill="#fff" stroke="#1E2A22" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <div class="g-caixa" id="g-caixa">
+    <p class="g-num" id="g-num"></p>
+    <p class="g-txt" id="g-txt"></p>
+    <div class="g-pe"><button type="button" class="btn btn-ghost" id="g-sair">Fechar</button><button type="button" class="btn btn-primary" id="g-prox" autofocus>Próximo</button></div>
+  </div>
 </dialog>
 
 <dialog class="apoio" id="apoio" aria-labelledby="ap-title">
@@ -1582,9 +1627,51 @@ function mostra(foco){const P=PASSOS[passo],n=PASSOS.length,ult=passo===n-1;
   document.body.classList.toggle("exemplo",!nomeTxt());secao.classList.toggle("ver-cartao",passo>=n-2);document.body.classList.toggle("andando",passo>0);
   $("w-ver").hidden=passo===0||passo>=n-2;$("w-muda").hidden=passo===0||ult;
   if(foco){$("aviso").classList.remove("on");h.focus({preventScroll:true});scrollTo(0,0)}}
+
+/* ----- Como faço?: uma mãozinha mostra onde tocar, uma dica de cada vez ----- */
+const DICAS=[
+ [["#w-corpo input","Toque aqui e escreva o nome de quem vai receber o cartão. Por exemplo: Vó Maria."],["#w-vai","Depois, toque em Continuar."]],
+ [["#w-corpo .temas","Toque no que essa pessoa é para você: mãe, avó, amiga…"],["#w-ver","Quer ver como o cartão está ficando? Toque aqui."],["#w-vai","Depois, toque em Continuar."]],
+ [["#w-corpo .temas","Escolha o jeito da frase: carinhosa, engraçada ou com fé."],["#w-vai","Depois, toque em Continuar."]],
+ [["#w-corpo .sugs","Toque na frase de que mais gostar. A bolinha marcada mostra a escolhida."],["#w-corpo .w-grid","Quer outras frases, ou escrever a sua? Use estes botões."],["#w-vai","Depois, toque em Continuar."]],
+ [["#w-corpo input","Escreva o seu nome, para assinar o cartão. Se quiser, deixe em branco."],["#w-vai","Depois, toque em Continuar."]],
+ [["#w-corpo .w-grid","Toque nestes botões para trocar o desenho, as cores ou a letra. Desfazer volta a mudança."],["#wc","O cartão muda aqui na hora. Você também pode tocar nele para mudar o nome ou a frase."],["#w-vai","Quando gostar, toque em Ficou pronto."]],
+ [[".btn-zap","Toque no botão verde para mandar o cartão pelo WhatsApp."],["#w-corpo .w-grid","Aqui você guarda a imagem no aparelho ou muda algo no cartão."],["#w-vai","Para fazer um cartão para outra pessoa, toque em Fazer outro."]]
+];
+const guia=$("guia"),anel=$("g-anel"),mao=$("g-mao"),caixa=$("g-caixa");let gd=[],gi=0;
+const visivel=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight?r:null};
+function guiaMostra(){const [sel,txt]=gd[gi],alvo=document.querySelector(sel),r=visivel(alvo);if(!r)return guia.close();const p=6;
+  const dedo=(alvo.matches(".temas,.w-grid,.sugs")&&alvo.firstElementChild||alvo).getBoundingClientRect();
+  Object.assign(anel.style,{left:r.left-p+"px",top:r.top-p+"px",width:r.width+2*p+"px",height:r.height+2*p+"px"});
+  const cx=dedo.left+dedo.width/2,cy=dedo.top+Math.min(dedo.height/2,70);
+  Object.assign(mao.style,{left:cx-23+"px",top:cy-2+"px"});
+  $("g-num").textContent=`Dica ${gi+1} de ${gd.length}`;$("g-txt").textContent=txt;$("g-prox").textContent=gi===gd.length-1?"Entendi":"Próximo";
+  const emCima=cy>innerHeight/2;caixa.style.top=emCima?"12px":"auto";caixa.style.bottom=emCima?"auto":"12px";
+  mao.style.animation="none";void mao.offsetWidth;mao.style.animation=""}
+$("w-ajuda").onclick=()=>{gd=DICAS[passo].filter(([sel])=>visivel(document.querySelector(sel)));if(!gd.length)return;gi=0;$("aviso").classList.remove("on");guia.showModal();guiaMostra();$("g-prox").focus()};
+$("g-prox").onclick=()=>{if(gi<gd.length-1){gi++;guiaMostra()}else guia.close()};
+$("g-sair").onclick=()=>guia.close();
+addEventListener("resize",()=>{if(guia.open)guiaMostra()});
 vai.onclick=()=>{if(passo===PASSOS.length-1)return MUDA.novo();const P=PASSOS[passo];if(P.ok&&!P.ok())return;passo++;mostra(true)};
 volta.onclick=()=>{passo=Math.max(0,passo-1);mostra(true)};
 mostra(false);
+/* Boas-vindas: só na primeira visita */
+{let viu=false;try{viu=localStorage.getItem("bn-oi")==="1";localStorage.setItem("bn-oi","1")}catch(e){viu=true}
+ if(!viu){const ol=el("ol",{className:"oi-passos"});["Escreva o nome de quem vai receber.","Escolha a frase e o desenho.","Mande pelo WhatsApp ou guarde a imagem."].forEach(t=>ol.append(el("li",{textContent:t})));
+  janela("oi","Boas-vindas!",[el("p",{textContent:"Aqui você faz um cartão de Natal em poucos minutos, com a ajuda do Papai Noel."}),ol,
+    el("p",{className:"oi-nota",textContent:"É grátis e sem cadastro. O que você escreve fica só no seu aparelho."}),
+    el("p",{className:"oi-nota",textContent:"Ficou em dúvida? Toque em “Como faço?”, no alto de cada passo."})],{ok:"Começar",no:"",salvar:()=>{}})}}
+/* Teclado do celular: o campo e os botões ficam acima dele */
+{const vv=window.visualViewport,raiz=document.documentElement;let livre=vv?vv.height:innerHeight,larg=innerWidth;
+ const digitando=()=>{const a=document.activeElement;return !!a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"&&/^(text|tel|search|email|number)$/.test(a.type))};
+ function teclado(){const h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0,d=digitando();if(innerWidth!==larg){larg=innerWidth;livre=0}livre=Math.max(livre,h);const on=d&&livre-h>120;
+   raiz.style.setProperty("--vvh",h+"px");raiz.style.setProperty("--vvt",t+"px");
+   if(on&&!document.body.classList.contains("teclado"))raiz.style.setProperty("--navh",vai.parentNode.offsetHeight+"px");
+   document.body.classList.toggle("teclado",on);
+   if(on){const a=document.activeElement,r=a.getBoundingClientRect(),nh=parseFloat(getComputedStyle(raiz).getPropertyValue("--navh"))||77;
+     if(!ed.open&&(r.top<t||r.bottom>t+h-nh))a.scrollIntoView({block:"center"})}}
+ if(vv){vv.addEventListener("resize",teclado);vv.addEventListener("scroll",teclado)}
+ addEventListener("resize",teclado);document.addEventListener("focusin",()=>setTimeout(teclado,60));document.addEventListener("focusout",()=>setTimeout(teclado,60))}
 }
 
 /* ---------- Responsável, contato e avisos ---------- */
