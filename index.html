@@ -394,6 +394,19 @@
   .temas.tres button{min-height:48px}
   .ed[data-tipo=zap] textarea{min-height:min(240px,34dvh)}
   @media (max-width:900px){.ed[data-tipo=zap] textarea{min-height:min(190px,26dvh)}}
+  /* Janela do Pix sem rolagem */
+  .ap-in{padding:18px 20px}.ap-ok{margin:0 0 6px;font-size:17px}.ap-top{align-items:center}.ap-top h2{margin:0}.x{margin:0 -10px 0 0}
+  dialog p.ap-txt{margin:2px 0 12px;font-size:17px;color:var(--ink)}
+  .vals button{font-size:17px}.outro label{font-size:16px;color:var(--ink)}
+  .pix{grid-template-columns:132px minmax(0,1fr);gap:12px;justify-items:stretch;text-align:left;margin-top:12px;padding:12px}
+  .pix-side small{font-size:16px;color:var(--ink);margin:0}
+  .pix .btn{grid-column:1/-1;width:100%;min-height:52px;font-size:18px}
+  .copied{min-height:0;margin:0;font-size:18px;font-weight:500}.copied:empty,.copied:not(:empty)+small{display:none}
+  /* no celular, com outro valor, o código copiado basta: ninguém lê o QR Code da própria tela */
+  @media (max-width:900px){.outro:not([hidden])+.pix .qr{display:none}.outro:not([hidden])+.pix .pix-side{grid-column:1/-1}}
+  .apoio .ap-warn{margin:12px 0 0;font-size:16px;line-height:1.35;padding:10px 12px}
+  .ap-foot{margin-top:12px}.ap-foot .btn{width:100%;min-height:50px}
+  .w-apoio{padding:14px}.w-apoio .btn{width:100%}
 </style>
 </head>
 <body>
@@ -620,12 +633,12 @@
 
 <dialog class="apoio" id="apoio" aria-labelledby="ap-title">
   <div class="ap-in">
+    <p class="ap-ok" id="ap-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Cartão pronto!</p>
     <div class="ap-top">
-      <p class="ap-ok" id="ap-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Seu cartão foi salvo</p>
+      <h2 id="ap-title">Ajudar com Pix</h2>
       <button type="button" class="x" id="ap-x" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <h2 id="ap-title">Gostou? Ajude a manter o site no ar</h2>
-    <p class="ap-txt">O Bilhete de Natal é feito por uma pessoa só e é grátis para todo mundo. <strong>O apoio é opcional:</strong> o cartão continua grátis, com ou sem ajuda. Se quiser, qualquer valor pelo Pix faz diferença.</p>
+    <p class="ap-txt">É opcional. O cartão continua grátis.</p>
 
     <div class="vals" role="group" aria-label="Valor do apoio">
       <button type="button" data-v="2" aria-pressed="false">R$ 2</button>
@@ -634,25 +647,17 @@
       <button type="button" data-v="outro" aria-pressed="false">Outro</button>
     </div>
     <div class="outro" id="outro-box" hidden>
-      <label for="outro-v">Valor em reais (deixe vazio para digitar no banco)</label>
+      <label for="outro-v">Valor em reais</label>
       <input type="text" id="outro-v" inputmode="decimal" placeholder="Ex.: 15,00" autocomplete="off">
     </div>
 
     <div class="pix">
       <div class="qr" id="qr" role="img" aria-label="QR Code do Pix"></div>
-      <div class="pix-side">
-        <small>Abra o app do seu banco e leia o QR Code, ou use o Pix copia e cola.</small>
-        <button type="button" class="btn btn-primary" id="copiar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-          Copiar código Pix
-        </button>
-        <span class="copied" id="copied" aria-live="polite"></span>
-      </div>
+      <div class="pix-side"><span class="copied" id="copied" aria-live="polite"></span><small>Copie o código e cole no app do seu banco, em Pix copia e cola.</small></div>
+      <button type="button" class="btn btn-primary" id="copiar">Copiar código Pix</button>
     </div>
-
+    <p class="ap-warn">No banco, confira se o nome é <strong class="r-pix"></strong>. Nós nunca pedimos senha nem dados do cartão.</p>
     <div class="ap-foot"><button type="button" class="btn btn-ghost" id="ap-nao">Agora não</button></div>
-    <p class="ap-warn">Antes de confirmar, veja se o nome que aparece no seu banco é <strong class="r-pix"></strong>. Nós nunca pedimos senha, código, número de cartão ou dados do banco, e não ligamos nem mandamos mensagem pedindo dinheiro. Se alguém fizer isso em nosso nome, é golpe: não pague.</p>
-    <p class="ap-note">O pagamento acontece no app do seu banco. Este site não vê nem guarda dados bancários.</p>
   </div>
 </dialog>
 
@@ -662,7 +667,7 @@
    nome:   nome que aparece no QR Code (até 25 letras, sem acento)
    cidade: sua cidade (até 15 letras, sem acento)
    Com a chave vazia, o aviso de apoio não aparece.                     */
-const PIX = { chave: "", nome: "", cidade: "" };
+const PIX = { chave: "6e9530b8-e698-4434-9673-ca1af1c4064b", nome: "Caio Santiago da Silva Ienna", cidade: "" };
 /* Valores sugeridos, em reais */
 const VALORES = [2, 5, 10];
 /* ================= RESPONSÁVEL PELO SITE =================
@@ -1400,7 +1405,7 @@ const ascii=(s,n)=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-
 function crc16(s){let c=0xFFFF;for(const ch of s){c^=ch.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
 function pixCode(valor){const f=(id,v)=>id+String(v.length).padStart(2,"0")+v;
   let p=f("00","01")+f("26",f("00","br.gov.bcb.pix")+f("01",PIX.chave.trim()))+f("52","0000")+f("53","986")+(valor>0?f("54",valor.toFixed(2)):"")+
-    f("58","BR")+f("59",ascii(PIX.nome,25)||"APOIO")+f("60",ascii(PIX.cidade,15)||"BRASIL")+f("62",f("05","***"))+"6304";
+    f("58","BR")+f("59",ascii(PIX.nome.replace(/ d(a|e|o|as|os) /gi," "),25)||"APOIO")+f("60",ascii(PIX.cidade,15)||"BRASIL")+f("62",f("05","***"))+"6304";
   return p+crc16(p)}
 
 /* QR Code: biblioteca carregada só quando o aviso abre */
@@ -1423,7 +1428,7 @@ document.querySelectorAll(".vals button").forEach(b=>b.onclick=()=>{
 $("outro-v").addEventListener("input",refreshPix);
 const vTag=()=>valor==="outro"?"outro":String(valor);
 $("copiar").onclick=async()=>{const code=apoio.dataset.code;
-  try{await navigator.clipboard.writeText(code);$("copied").textContent="Código copiado. Agora cole no app do banco, em Pix copia e cola."}
+  try{await navigator.clipboard.writeText(code);$("copied").textContent="Código copiado! Agora abra o app do banco."}
   catch(e){$("copied").textContent="Não deu para copiar sozinho. Segure o dedo no código abaixo e copie.";
     if(!$("code-txt")){const t=document.createElement("textarea");t.id="code-txt";t.readOnly=true;t.style.cssText="margin-top:8px;font-size:12px;min-height:70px";t.value=code;$("copied").after(t)}}
   track("pix_copiado_"+vTag())};
@@ -1508,11 +1513,9 @@ const MUDA={
   novo:()=>janela("novo","Fazer outro cartão?",[el("p",{textContent:"Este cartão vai sair da tela. Se ainda não mandou nem salvou a imagem, toque em Cancelar e faça isso primeiro."})],
     {ok:"Fazer outro",salvar:()=>{antes=null;nome.value="";minha=null;resetSugs();zapTxt=null;zapFone="";relOk=false;hist=[];slotPh[0]=slotPh[1]=null;renderSlots();nome.dispatchEvent(new Event("input"));passo=0}})
 };
-const ch=PIX.chave.trim(),pn=(PIX.nome||RESP.nome).trim();
+const ch=PIX.chave.trim();
 function apoioBox(){const ap=el("div",{className:"w-apoio"});
-  ap.append(el("p",{textContent:"O Bilhete de Natal é gratuito. Se quiser ajudar a manter o site no ar, pode doar qualquer valor pelo Pix. É opcional."}),el("p",{className:"w-chave",textContent:`Chave Pix: ${ch}`}));
-  const cp=botao("Copiar a chave Pix",async()=>{try{await navigator.clipboard.writeText(ch);cp.textContent="Chave copiada! Cole no app do banco, em Pix.";track("chave_copiada")}catch(er){cp.textContent="Segure o dedo na chave acima para copiar"}});
-  ap.append(cp,botao("Ver o QR Code do Pix",()=>openApoio(false)),el("p",{className:"ap-warn",textContent:`Antes de confirmar, veja se o nome que aparece no seu banco é ${pn||"o do responsável pelo site"}. Nós nunca pedimos senha, código, número de cartão ou dados do banco.`}));return ap}
+  ap.append(el("p",{textContent:"O site é grátis. Se quiser, pode ajudar com qualquer valor."}),botao("Ajudar com Pix",()=>openApoio(false)));return ap}
 const FIM={
   salvo:["Guardando o seu cartão","Se o aparelho perguntar onde guardar, toque em Salvar. Depois, no celular, procure o cartão na Galeria. No computador, procure na pasta Downloads."],
   zap:["Falta mandar o cartão","A imagem vai para o seu aparelho e o WhatsApp vai abrir com a mensagem. Na conversa, toque no clipe ou no + e escolha a imagem do cartão."],
