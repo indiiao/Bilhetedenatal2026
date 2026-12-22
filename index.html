@@ -439,6 +439,19 @@
   .g-txt{margin:0 0 12px;font-size:19px;line-height:1.4}
   .g-pe{display:flex;gap:10px}.g-pe .btn{flex:1 1 0;width:auto;min-height:52px}
   @media (prefers-reduced-motion:reduce){.g-mao{animation:none}.g-anel{transition:none}}
+  /* Movimento: tudo o que a pessoa faz vai para o cartão. Só transform, opacity e clip-path; nada bloqueia o toque. */
+  .avatar *{transform-box:fill-box;transform-origin:center}
+  dialog.ed[open]{animation:pop .22s cubic-bezier(.22,1,.36,1)}
+  .mv{position:fixed;z-index:30;pointer-events:none;margin:0}
+  .mv-voa{padding:12px 16px;border-radius:12px;background:var(--surface);color:var(--ink);border:1.5px solid var(--accent);font:500 18px/1.35 var(--sans);box-shadow:0 14px 30px -12px rgba(0,0,0,.5);max-height:110px;overflow:hidden;text-align:center}
+  .mv-folha{border-radius:6px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5)}
+  .mv-env{overflow:hidden;border-radius:6px}
+  .mv-env>*{position:absolute;left:0;width:100%}
+  .mv-env .carta-dentro{top:0;height:100%;border-radius:6px;z-index:2}
+  .mv-env .fundo{bottom:0;background:#7E1A15;z-index:0;border-radius:6px}
+  .mv-env .bolso,.mv-env .aba{display:block}
+  .mv-env .bolso{bottom:0;z-index:3}
+  .mv-env .aba{z-index:4;transform-origin:50% 0}
   /* Boas-vindas */
   .ed[data-tipo=oi] #ec{display:none}
   .ed[data-tipo=oi] .ed-meio{grid-template-columns:minmax(0,1fr)}
@@ -1535,6 +1548,47 @@ function campo(src,ph,enter){const i=el("input",{type:"text",value:src.value,pla
 function botao(txt,fn,cls="btn btn-ghost"){const b=el("button",{type:"button",className:cls,textContent:txt});b.onclick=fn;return b}
 const visual=()=>`Desenho ${st.ci+1} de ${COMP.length}: ${COMP[st.ci].n}. Cores: ${PAL[st.pi].n}. Letra: ${TYPE[st.ti].n}.`;
 function zapMsg(){const d=de.value.trim();return `Oi, ${nomeTxt()}! Fiz este cartão de Natal especialmente para você. Feliz Natal!${d?`\n\nCom carinho, ${d}`:""}\n\nFaça o seu cartão de Natal grátis: ${SITE}`}
+/* ----- Movimento (respeita "reduzir movimento" do aparelho) ----- */
+const calmo=matchMedia("(prefers-reduced-motion:reduce)"),SAI="cubic-bezier(.22,1,.36,1)";
+const anda=(e,k,o)=>calmo.matches||!e||!e.animate?null:e.animate(k,{easing:SAI,...o});
+let esconde=null;const limpaMv=()=>{document.querySelectorAll(".mv").forEach(e=>e.remove());if(esconde)esconde.cancel();esconde=null};
+const poe=(e,r)=>{Object.assign(e.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});e.classList.add("mv");e.setAttribute("aria-hidden","true");document.body.append(e);return e};
+const copia=c=>{const k=el("canvas",{width:c.width,height:c.height});k.getContext("2d").drawImage(c,0,0);return k};
+const cartaoAVista=()=>[$("wc"),$("w-ver")].find(visivel);
+const some=(e,a)=>{if(!a)return e.remove();const f=()=>{if(!e.isConnected)return;e.remove();if(e.classList.contains("mv-env")&&esconde){esconde.cancel();esconde=null}};a.onfinish=a.oncancel=f;setTimeout(f,a.effect.getComputedTiming().endTime+150)};
+/* o que a pessoa escreveu ou escolheu voa até o cartão */
+function voa(txt,r){const alvo=cartaoAVista();if(calmo.matches||!txt||!r||!alvo)return;
+  const t=alvo.getBoundingClientRect(),g=el("div",{className:"mv-voa",textContent:txt});poe(g,r);Object.assign(g.style,{height:"auto",width:"max-content",maxWidth:r.width+"px"});g.style.left=r.left+(r.width-g.offsetWidth)/2+"px";
+  const o=g.getBoundingClientRect(),dx=t.left+t.width/2-o.left-o.width/2,dy=t.top+t.height/2-o.top-o.height/2;
+  const a=anda(g,[{transform:"none",opacity:1},{transform:`translate(${dx*.85}px,${dy*.85}px) scale(.6)`,opacity:1,offset:.8},{transform:`translate(${dx}px,${dy}px) scale(.3)`,opacity:0}],{duration:620,easing:"cubic-bezier(.65,0,.35,1)"});some(g,a);
+  anda(alvo,[{transform:"none"},{transform:"scale(1.06)",offset:.4},{transform:"none"}],{duration:320,delay:520})}
+/* a folha antiga sai de cima do cartão novo */
+function troca(jeito,muda){const wc=$("wc"),r=visivel(wc);document.querySelectorAll(".mv-folha").forEach(e=>e.remove());
+  if(calmo.matches||!r)return muda();const f=copia(wc);muda();f.className="mv-folha";poe(f,r);
+  const K={folha:[{transform:"none",opacity:1},{opacity:1,offset:.5},{transform:"translateX(-70%) rotate(-9deg)",opacity:0}],volta:[{transform:"none",opacity:1},{opacity:1,offset:.5},{transform:"translateX(70%) rotate(9deg)",opacity:0}],
+    pinta:[{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(0 0 0 100%)"}],letra:[{opacity:1},{opacity:0}]};
+  some(f,anda(f,K[jeito],{duration:jeito==="letra"?260:440}))}
+/* no último passo, o envelope abre e o cartão sai */
+let abriu=false;
+function envelope(){const wc=$("wc"),r=visivel(wc);if(abriu||calmo.matches||!r)return;abriu=true;
+  const h=Math.round(r.width*.68),topo=r.height-h,cx=el("div",{className:"mv-env"}),dentro=copia(wc);dentro.className="carta-dentro";
+  cx.innerHTML=`<div class="fundo" style="height:${h}px"></div><svg class="bolso" style="height:${h}px" viewBox="0 0 100 68" preserveAspectRatio="none"><path d="M0 0L50 38 100 0V68H0z" fill="#B3261E"/><path d="M0 68L50 30 100 68z" fill="#C6362D"/></svg><svg class="aba" style="top:${topo}px;height:${h*.62}px" viewBox="0 0 100 42" preserveAspectRatio="none"><path d="M0 0H100L50 42z" fill="#9C1F18"/></svg>`;
+  cx.append(dentro);poe(cx,r);const [bolso,aba]=cx.querySelectorAll("svg"),fundo=cx.firstChild,T=1600,o={duration:T,fill:"both",easing:"linear"};
+  esconde=anda(wc,[{opacity:0},{opacity:0}],{duration:T});
+  anda(aba,[{transform:"scaleY(1)",zIndex:4,easing:"ease-in-out"},{transform:"scaleY(1)",zIndex:4,offset:.18,easing:"ease-in-out"},{transform:"scaleY(0)",zIndex:4,offset:.3},{transform:"scaleY(0)",zIndex:1,offset:.301,easing:"ease-out"},{transform:"scaleY(-1)",zIndex:1,offset:.42},{transform:"scaleY(-1)",zIndex:1,opacity:1,offset:.6},{transform:"scaleY(-1)",zIndex:1,opacity:0,offset:.8},{transform:"scaleY(-1)",zIndex:1,opacity:0}],o);
+  anda(dentro,[{transform:`translateY(${topo+4}px)`,offset:0},{transform:`translateY(${topo+4}px)`,offset:.4,easing:SAI},{transform:"none",offset:.95},{transform:"none"}],o);
+  anda(bolso,[{transform:"none",offset:0},{transform:"none",offset:.55,easing:"ease-in"},{transform:"translateY(105%)",offset:.88},{transform:"translateY(105%)"}],o);
+  some(cx,anda(fundo,[{transform:"none",offset:0},{transform:"none",offset:.55,easing:"ease-in"},{transform:"translateY(105%)",offset:.88},{transform:"translateY(105%)"}],o));
+  anda(corpo.querySelector(".btn-zap"),[{transform:"none"},{transform:"scale(1.035)",offset:.45},{transform:"none"}],{duration:480,delay:T-100})}
+/* o Papai Noel pisca e fala quando o recado muda */
+const noelEl=document.querySelector(".ag .avatar"),olhos=noelEl.querySelectorAll('circle[r="2.6"]'),bigode=noelEl.querySelector('path[fill="#F1F1F1"]');
+function noelFala(){olhos.forEach(o=>anda(o,[{transform:"none"},{transform:"scaleY(.1)"},{transform:"none"}],{duration:200,delay:120}));
+  anda(bigode,[{transform:"none"},{transform:"translateY(2px) scaleY(.8)"},{transform:"none"}],{duration:210,iterations:4,easing:"ease-in-out"});
+  anda(bub,[{opacity:.2,transform:"translateX(-6px)"},{opacity:1,transform:"none"}],{duration:260})}
+let andou=0;
+function chegou(){const d=passo>andou?1:-1;if(passo===andou)return;andou=passo;limpaMv();noelFala();
+  [...corpo.children].forEach((e,i)=>anda(e,[{opacity:0,transform:`translateX(${22*d}px)`},{opacity:1,transform:"none"}],{duration:280,delay:Math.min(i,3)*40,fill:"backwards"}))}
+let largMv=innerWidth;addEventListener("resize",()=>{if(innerWidth!==largMv){largMv=innerWidth;limpaMv()}});
 let avT=0;function aviso(t){const a=$("aviso");a.textContent=t;a.classList.add("on");clearTimeout(avT);avT=setTimeout(()=>a.classList.remove("on"),5000)}
 
 /* ----- Janela de mudança: Salvar e Cancelar sempre à vista; Cancelar desfaz tudo ----- */
@@ -1573,7 +1627,7 @@ const MUDA={
     janela("menu","O que você quer mudar?",[b],{ok:"",no:"Fechar"})},
   ver:()=>janela("ver","Seu cartão",[],{ok:"Fechar",no:""}),
   novo:()=>janela("novo","Fazer outro cartão?",[el("p",{textContent:"Este cartão vai sair da tela. Se ainda não mandou nem salvou a imagem, toque em Cancelar e faça isso primeiro."})],
-    {ok:"Fazer outro",salvar:()=>{antes=null;nome.value="";minha=null;resetSugs();zapTxt=null;zapFone="";relOk=false;hist=[];slotPh[0]=slotPh[1]=null;renderSlots();nome.dispatchEvent(new Event("input"));passo=0}})
+    {ok:"Fazer outro",salvar:()=>{antes=null;nome.value="";minha=null;resetSugs();zapTxt=null;zapFone="";relOk=false;hist=[];slotPh[0]=slotPh[1]=null;renderSlots();nome.dispatchEvent(new Event("input"));passo=0;abriu=false}})
 };
 const ch=PIX.chave.trim();
 function apoioBox(){const ap=el("div",{className:"w-apoio"});
@@ -1605,7 +1659,7 @@ const PASSOS=[
   ui(){const L=list(),n=innerHeight<(narrow.matches?720:780)?2:3,box=el("div",{className:"sugs"});
     if(!L.includes(msg.value)&&msg.value.trim())minha=msg.value;
     const ids=Array.from({length:minha?n-1:n},(_,i)=>(sp+i)%L.length);
-    const card=(txt,on,fn,cls="")=>{const b=el("button",{type:"button",className:"sug-card"+cls});b.setAttribute("aria-pressed",String(on));b.append(el("span",{className:"dot"}),el("span",{textContent:txt}));b.onclick=fn;box.append(b)};
+    const card=(txt,on,fn,cls="")=>{const b=el("button",{type:"button",className:"sug-card"+cls});b.setAttribute("aria-pressed",String(on));b.append(el("span",{className:"dot"}),el("span",{textContent:txt}));b.onclick=()=>{const r=b.getBoundingClientRect(),nova=b.getAttribute("aria-pressed")!=="true";fn();if(nova)voa(txt,r)};box.append(b)};
     if(minha)card(minha,msg.value===minha,()=>{msg.value=minha;render();mostra(false)}," minha");
     ids.forEach(i=>card(L[i],msg.value===L[i],()=>{msg.value=L[i];render();mostra(false)}));
     const acoes=el("div",{className:"w-grid"});
@@ -1616,10 +1670,10 @@ const PASSOS=[
   ui:()=>[campo(de,"Ex.: Vô José")]},
  {q:"Gostou do cartão?",f:()=>"Toque nos botões para trocar. Quando gostar, toque em Ficou pronto.",
   ui(){const info=el("p",{className:"hint w-info",textContent:visual()}),g=el("div",{className:"w-grid tres"});info.setAttribute("aria-live","polite");
-    const desf=botao("Desfazer",()=>{if(hist.length){Object.assign(st,hist.pop());fim()}});
+    const desf=botao("Desfazer",()=>{if(hist.length)troca("volta",()=>{Object.assign(st,hist.pop());fim()})});
     const fim=()=>{render();info.textContent=visual();desf.disabled=!hist.length};
-    const mexe=f=>()=>{hist.push({...st});f();fim()};
-    g.append(botao("Trocar desenho",mexe(()=>{st.ci=(st.ci+1)%COMP.length})),botao("Trocar cores",mexe(()=>{st.pi=(st.pi+1)%PAL.length})),botao("Trocar letra",mexe(()=>{st.ti=(st.ti+1)%TYPE.length})),
+    const mexe=(f,jeito="folha")=>()=>troca(jeito,()=>{hist.push({...st});f();fim()});
+    g.append(botao("Trocar desenho",mexe(()=>{st.ci=(st.ci+1)%COMP.length})),botao("Trocar cores",mexe(()=>{st.pi=(st.pi+1)%PAL.length},"pinta")),botao("Trocar letra",mexe(()=>{st.ti=(st.ti+1)%TYPE.length},"letra")),
       botao(fotos().length?"Mudar foto":"Pôr foto",()=>MUDA.foto()),botao("Trocar tudo",mexe(()=>$("sortear").click())),desf);
     desf.disabled=!hist.length;return [g,info]}},
  {q:"Pronto! Agora é só mandar",f:()=>"Ficou lindo! Toque no botão verde para mandar pelo WhatsApp.",
@@ -1643,7 +1697,8 @@ function mostra(foco){const P=PASSOS[passo],n=PASSOS.length,ult=passo===n-1;
   volta.hidden=passo===0;vai.textContent=ult?"Fazer outro":passo===n-2?"Ficou pronto":"Continuar";vai.className="btn "+(ult?"btn-ghost":"btn-primary");
   document.body.classList.toggle("exemplo",!nomeTxt());secao.classList.toggle("ver-cartao",passo>=n-2);document.body.classList.toggle("andando",passo>0);
   $("w-ver").hidden=passo===0||passo>=n-2;$("w-muda").hidden=passo===0||ult;
-  if(foco){$("aviso").classList.remove("on");h.focus({preventScroll:true});scrollTo(0,0)}}
+  if(foco){$("aviso").classList.remove("on");h.focus({preventScroll:true});scrollTo(0,0)}
+  chegou();if(ult&&foco)envelope()}
 
 /* ----- Como faço?: uma mãozinha mostra onde tocar, uma dica de cada vez ----- */
 const DICAS=[
@@ -1669,7 +1724,9 @@ $("w-ajuda").onclick=()=>{gd=DICAS[passo].filter(([sel])=>visivel(document.query
 $("g-prox").onclick=()=>{if(gi<gd.length-1){gi++;guiaMostra()}else guia.close()};
 $("g-sair").onclick=()=>guia.close();
 addEventListener("resize",()=>{if(guia.open)guiaMostra()});
-vai.onclick=()=>{if(passo===PASSOS.length-1)return MUDA.novo();const P=PASSOS[passo];if(P.ok&&!P.ok())return;passo++;mostra(true)};
+vai.onclick=()=>{if(passo===PASSOS.length-1)return MUDA.novo();const P=PASSOS[passo];if(P.ok&&!P.ok())return;
+  const i=corpo.querySelector("input[type=text]"),txt=i&&i.value.trim(),tec=document.body.classList.contains("teclado"),r=i&&i.getBoundingClientRect(),era=++passo;mostra(true);
+  if(txt)tec?setTimeout(()=>{if(passo===era&&!ed.open)voa(txt,$("w-q").getBoundingClientRect())},380):voa(txt,r)};
 volta.onclick=()=>{passo=Math.max(0,passo-1);mostra(true)};
 mostra(false);
 /* Boas-vindas: só na primeira visita */
@@ -1677,7 +1734,8 @@ mostra(false);
  if(!viu){const ol=el("ol",{className:"oi-passos"});["Escreva o nome de quem vai receber.","Escolha a frase e o desenho.","Mande pelo WhatsApp ou guarde a imagem."].forEach(t=>ol.append(el("li",{textContent:t})));
   janela("oi","Boas-vindas!",[el("p",{textContent:"Aqui você faz um cartão de Natal em poucos minutos, com a ajuda do Papai Noel."}),ol,
     el("p",{className:"oi-nota",textContent:"É grátis e sem cadastro. O que você escreve fica só no seu aparelho."}),
-    el("p",{className:"oi-nota",textContent:"Ficou em dúvida? Toque em “Como faço?”, no alto de cada passo."})],{ok:"Começar",no:"",salvar:()=>{}})}}
+    el("p",{className:"oi-nota",textContent:"Ficou em dúvida? Toque em “Como faço?”, no alto de cada passo."})],{ok:"Começar",no:"",salvar:()=>{}});
+  [...ol.children].forEach((li,i)=>anda(li,[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:360,delay:150+i*110,fill:"backwards"}))}}
 /* Teclado do celular: o campo e os botões ficam acima dele */
 {const vv=window.visualViewport,raiz=document.documentElement;let livre=vv?vv.height:innerHeight,larg=innerWidth;
  const digitando=()=>{const a=document.activeElement;return !!a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"&&/^(text|tel|search|email|number)$/.test(a.type))};
